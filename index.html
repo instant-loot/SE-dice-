@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Chrome Chain</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background-color: #070709;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+    main { position: relative; z-index: 2; }
+    section {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 8vw;
+    }
+    h1, h2 {
+      font-size: clamp(2.4rem, 8vw, 5.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      text-transform: uppercase;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    }
+    p {
+      margin-top: 14px;
+      font-size: clamp(1rem, 3.5vw, 1.25rem);
+      color: rgba(255, 255, 255, 0.72);
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Chrome<br>Motion</h1>
+      <p>Листай вниз — 3D-цепь реагирует на скролл и меняет свет.</p>
+    </section>
+    <section>
+      <h2>Crimson<br>Pulse</h2>
+      <p>80 инстансов, плавная кривая и отражения окружения.</p>
+    </section>
+    <section>
+      <h2>Cyber<br>Aqua</h2>
+      <p>Неоново-голубой финал в реальном времени.</p>
+    </section>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+    <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 11);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    document.body.prepend(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 1.25;
+
+    const light = new THREE.DirectionalLight(0xffffff, 2.5);
+    light.position.set(4, 6, 8);
+    scene.add(light);
+
+    const rimLight = new THREE.PointLight(0xffffff, 6, 25);
+    rimLight.position.set(-4, -2, 5);
+    scene.add(rimLight);
+
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(2.2, 5.5, 0),
+      new THREE.Vector3(-2.4, 2.2, 1.5),
+      new THREE.Vector3(2.5, -1.2, -1.2),
+      new THREE.Vector3(-2.0, -4.8, 1.0)
+    ]);
+
+    const count = 80;
+    const geo = new THREE.TorusGeometry(0.5, 0.12, 18, 36);
+    geo.scale(1, 1.6, 1);
+
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      metalness: 1,
+      roughness: 0.2
+    });
+
+    const chain = new THREE.InstancedMesh(geo, mat, count);
+    scene.add(chain);
+          const dummy = new THREE.Object3D();
+    const up = new THREE.Vector3(0, 1, 0);
+    let scrollProgress = 0;
+
+    function onScroll() {
+      const maxScroll = document.documentElement.scrollHeight - innerHeight;
+      scrollProgress = maxScroll > 0 ? scrollY / maxScroll : 0;
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+
+    const colWhite = new THREE.Color(0xffffff);
+    const colRed = new THREE.Color(0xff1e2d);
+    const colCyan = new THREE.Color('rgb(80, 220, 255)');
+    const currentLightColor = new THREE.Color(0xffffff);
+
+    function updateChain(t) {
+      for (let i = 0; i < count; i++) {
+        const u = ((i / count) + t * 0.65) % 1;
+        const pos = curve.getPointAt(u);
+        const tangent = curve.getTangentAt(u).normalize();
+
+        dummy.position.copy(pos);
+        dummy.quaternion.setFromUnitVectors(up, tangent);
+        if (i % 2 === 1) dummy.rotateY(Math.PI / 2);
+        dummy.updateMatrix();
+        chain.setMatrixAt(i, dummy.matrix);
+      }
+      chain.instanceMatrix.needsUpdate = true;
+
+      if (scrollProgress < 0.5) {
+        currentLightColor.lerpColors(colWhite, colRed, scrollProgress * 2);
+      } else {
+        currentLightColor.lerpColors(colRed, colCyan, (scrollProgress - 0.5) * 2);
+      }
+      light.color.copy(currentLightColor);
+      rimLight.color.copy(currentLightColor);
+    }
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      updateChain(scrollProgress);
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
