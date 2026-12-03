@@ -7,106 +7,49 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      background-color: #060609;
-      color: #ffffff;
+      background-color: #060609; color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow-x: hidden;
-      padding-bottom: 84px;
+      overflow-x: hidden; padding-bottom: 84px;
     }
-    canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 1;
-      touch-action: pan-y;
-    }
+    canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; touch-action: pan-y; }
     main { position: relative; z-index: 2; pointer-events: none; }
-    section {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 64px 8vw;
-    }
+    section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 64px 8vw; }
     h1, h2 {
-      font-size: clamp(2.3rem, 8vw, 5.2rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.05;
-      text-transform: uppercase;
+      font-size: clamp(2.3rem, 8vw, 5.2rem); font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.05; text-transform: uppercase;
       text-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
     }
-        p {
-      margin-top: 14px;
-      font-size: clamp(1rem, 3.5vw, 1.25rem);
-      color: rgba(255, 255, 255, 0.75);
-      max-width: 420px;
-      text-shadow: 0 6px 20px rgba(0, 0, 0, 0.9);
+    p {
+      margin-top: 14px; font-size: clamp(1rem, 3.5vw, 1.25rem);
+      color: rgba(255, 255, 255, 0.75); max-width: 420px; text-shadow: 0 6px 20px rgba(0, 0, 0, 0.9);
     }
     .chain-dock {
-      position: fixed;
-      left: 50%;
-      bottom: 14px;
-      transform: translateX(-50%);
-      z-index: 20;
-      display: flex;
-      gap: 6px;
-      padding: 6px;
-      border-radius: 18px;
-      background: rgba(14, 14, 22, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      max-width: 95vw;
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 20;
+      display: flex; gap: 6px; padding: 6px; border-radius: 18px;
+      background: rgba(14, 14, 22, 0.78); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16); max-width: 95vw;
     }
     .chain-btn {
-      padding: 8px 11px;
-      border-radius: 13px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.72);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+      padding: 8px 11px; border-radius: 13px; border: 1px solid transparent;
+      background: transparent; color: rgba(255, 255, 255, 0.72);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .chain-btn.active {
-      color: #ffffff;
-      background: rgba(80, 220, 255, 0.2);
-      border-color: rgba(80, 220, 255, 0.55);
-    }
+    .chain-btn.active { color: #ffffff; background: rgba(80, 220, 255, 0.2); border-color: rgba(80, 220, 255, 0.55); }
   </style>
 </head>
 <body>
   <main>
-    <section>
-      <h1>Chrome<br>Motion</h1>
-      <p>Листай вниз или крути цепь горизонтальным свайпом — каждое звено видно отдельно.</p>
-    </section>
-    <section>
-      <h2>Crimson<br>Pulse</h2>
-      <p>Звенья сцеплены под 90° и реагируют на рывок упругой волной.</p>
-    </section>
-    <section>
-      <h2>Cyber<br>Aqua</h2>
-      <p>Переключай режимы цепи внизу и лови неоново-голубой свет.</p>
-    </section>
+    <section><h1>Chrome<br>Motion</h1><p>Листай вниз или крути цепь свайпом — каждое звено видно отдельно.</p></section>
+    <section><h2>Crimson<br>Pulse</h2><p>Звенья идут цепочкой и реагируют на движение упругой волной.</p></section>
+    <section><h2>Cyber<br>Aqua</h2><p>Переключай виды цепи внизу и лови неоново-голубые блики.</p></section>
   </main>
-
   <div class="chain-dock" id="chainDock">
     <button class="chain-btn active" data-chain="0">Тёмный хром</button>
     <button class="chain-btn" data-chain="1">Золотой панцирь</button>
     <button class="chain-btn" data-chain="2">Киберпанк</button>
   </div>
-
   <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
-      }
-    }
+    { "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/" } }
   </script>
     <script type="module">
     import * as THREE from 'three';
@@ -114,7 +57,7 @@
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
-    camera.position.set(0, 0, 12);
+    camera.position.set(0, 0, 12.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(innerWidth, innerHeight);
@@ -125,27 +68,27 @@
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.7;
+    scene.environmentIntensity = 0.65;
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 3.4);
-    keyLight.position.set(4, 6, 8);
+    keyLight.position.set(4, 7, 8);
     scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0xffffff, 16, 26);
-    rimLight.position.set(-4, -2, 6);
+    const rimLight = new THREE.PointLight(0xffffff, 18, 28);
+    rimLight.position.set(-4.5, -2.5, 6);
     scene.add(rimLight);
 
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(1.6, 6.2, -0.5),
-      new THREE.Vector3(-1.7, 2.5, 1.0),
-      new THREE.Vector3(1.7, -1.2, -0.8),
-      new THREE.Vector3(-1.6, -4.8, 0.9),
-      new THREE.Vector3(1.5, -7.2, -0.4)
+      new THREE.Vector3(2.2, 8.5, -0.6),
+      new THREE.Vector3(-2.3, 4.2, 1.2),
+      new THREE.Vector3(2.3, 0.0, -1.0),
+      new THREE.Vector3(-2.2, -4.2, 1.1),
+      new THREE.Vector3(2.1, -8.5, -0.5)
     ]);
 
-    const count = 40;
-    const geo = new THREE.TorusGeometry(0.24, 0.055, 16, 32);
-    geo.scale(1, 1.5, 1);
+    const count = 36;
+    const geo = new THREE.TorusGeometry(0.28, 0.065, 18, 36);
+    geo.scale(1, 1.55, 1);
 
     const mat = new THREE.MeshStandardMaterial({
       color: 0x6b7280, metalness: 1, roughness: 0.2,
@@ -155,12 +98,12 @@
     const chain = new THREE.InstancedMesh(geo, mat, count);
     scene.add(chain);
           const presets = [
-      { color: 0x6b7280, emissive: 0x000000, emInt: 0, metalness: 1, roughness: 0.2, sx: 1, sy: 1.5, sz: 1 },
+      { color: 0x6b7280, emissive: 0x000000, emInt: 0, metalness: 1, roughness: 0.2, sx: 1, sy: 1.55, sz: 1 },
       { color: 0xe0a536, emissive: 0x4a2204, emInt: 0.25, metalness: 1, roughness: 0.22, sx: 1.35, sy: 1.25, sz: 0.7 },
       { color: 0x1a2c42, emissive: 0x50dcff, emInt: 0.9, metalness: 0.85, roughness: 0.14, sx: 0.85, sy: 1.75, sz: 0.85 }
     ];
     let presetIdx = 0;
-    const curScale = new THREE.Vector3(1, 1.5, 1), tgtScale = new THREE.Vector3(1, 1.5, 1);
+    const curScale = new THREE.Vector3(1, 1.55, 1), tgtScale = new THREE.Vector3(1, 1.55, 1);
     const curEm = new THREE.Color(0x000000), tgtEm = new THREE.Color(0x000000);
     let curEmInt = 0, tgtEmInt = 0, curMetal = 1, tgtMetal = 1, curRough = 0.2, tgtRough = 0.2;
 
@@ -198,7 +141,8 @@
     addEventListener('touchstart', onDown, { passive: true });
     addEventListener('touchmove', onMove, { passive: true });
     addEventListener('touchend', onUp, { passive: true });
-          const dummy = new THREE.Object3D(), lookTarget = new THREE.Vector3();
+
+    const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0), tangent = new THREE.Vector3();
     let targetScroll = 0, currentScroll = 0, idleOffset = 0;
     addEventListener('scroll', () => {
       const maxS = document.documentElement.scrollHeight - innerHeight;
@@ -231,12 +175,10 @@
         waveVel[i] = (waveVel[i] + ((leader - waveAngle[i]) * 0.16 - waveAngle[i] * 0.03)) * 0.84;
         waveAngle[i] += waveVel[i];
 
-        const u = (baseU + i * 0.022) % 1;
-        const pos = curve.getPointAt(u);
-        lookTarget.copy(pos).add(curve.getTangentAt(u));
-        dummy.position.copy(pos);
-        dummy.lookAt(lookTarget);
-        dummy.rotateX(Math.PI / 2);
+        const u = (baseU + i * 0.025) % 1;
+        dummy.position.copy(curve.getPointAt(u));
+        tangent.copy(curve.getTangentAt(u)).normalize();
+        dummy.quaternion.setFromUnitVectors(up, tangent);
         dummy.rotateY((i % 2 === 1 ? Math.PI / 2 : 0) + waveAngle[i]);
         dummy.scale.set(curScale.x * pr.sx, curScale.y * pr.sy, curScale.z * pr.sz);
         dummy.updateMatrix();
