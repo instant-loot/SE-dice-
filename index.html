@@ -39,17 +39,33 @@
 </head>
 <body>
   <main>
-    <section><h1>Chrome<br>Motion</h1><p>Листай вниз или крути цепь свайпом — каждое звено видно отдельно.</p></section>
-    <section><h2>Crimson<br>Pulse</h2><p>Звенья идут цепочкой и реагируют на движение упругой волной.</p></section>
-    <section><h2>Cyber<br>Aqua</h2><p>Переключай виды цепи внизу и лови неоново-голубые блики.</p></section>
+    <section>
+      <h1>Chrome<br>Motion</h1>
+      <p>Листай вниз или крути цепь свайпом — каждое звено видно отдельно.</p>
+    </section>
+    <section>
+      <h2>Crimson<br>Pulse</h2>
+      <p>Звенья сцеплены под 90° и реагируют на рывок упругой волной.</p>
+    </section>
+    <section>
+      <h2>Cyber<br>Aqua</h2>
+      <p>Переключай виды цепи внизу и лови неоново-голубые блики.</p>
+    </section>
   </main>
+
   <div class="chain-dock" id="chainDock">
     <button class="chain-btn active" data-chain="0">Тёмный хром</button>
     <button class="chain-btn" data-chain="1">Золотой панцирь</button>
     <button class="chain-btn" data-chain="2">Киберпанк</button>
   </div>
+
   <script type="importmap">
-    { "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/" } }
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
   </script>
     <script type="module">
     import * as THREE from 'three';
@@ -79,16 +95,16 @@
     scene.add(rimLight);
 
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(2.2, 8.5, -0.6),
-      new THREE.Vector3(-2.3, 4.2, 1.2),
-      new THREE.Vector3(2.3, 0.0, -1.0),
-      new THREE.Vector3(-2.2, -4.2, 1.1),
-      new THREE.Vector3(2.1, -8.5, -0.5)
+      new THREE.Vector3(2.0, 9.5, -0.5),
+      new THREE.Vector3(-2.1, 4.7, 1.1),
+      new THREE.Vector3(2.1, 0.0, -0.9),
+      new THREE.Vector3(-2.0, -4.7, 1.0),
+      new THREE.Vector3(1.9, -9.5, -0.4)
     ]);
 
-    const count = 36;
-    const geo = new THREE.TorusGeometry(0.28, 0.065, 18, 36);
-    geo.scale(1, 1.55, 1);
+    const count = 28;
+    const geo = new THREE.TorusGeometry(0.32, 0.075, 20, 40);
+    geo.scale(1, 1.5, 1);
 
     const mat = new THREE.MeshStandardMaterial({
       color: 0x6b7280, metalness: 1, roughness: 0.2,
@@ -98,12 +114,12 @@
     const chain = new THREE.InstancedMesh(geo, mat, count);
     scene.add(chain);
           const presets = [
-      { color: 0x6b7280, emissive: 0x000000, emInt: 0, metalness: 1, roughness: 0.2, sx: 1, sy: 1.55, sz: 1 },
-      { color: 0xe0a536, emissive: 0x4a2204, emInt: 0.25, metalness: 1, roughness: 0.22, sx: 1.35, sy: 1.25, sz: 0.7 },
-      { color: 0x1a2c42, emissive: 0x50dcff, emInt: 0.9, metalness: 0.85, roughness: 0.14, sx: 0.85, sy: 1.75, sz: 0.85 }
+      { color: 0x6b7280, emissive: 0x000000, emInt: 0, metalness: 1, roughness: 0.2, sx: 1, sy: 1.5, sz: 1 },
+      { color: 0xe0a536, emissive: 0x4a2204, emInt: 0.25, metalness: 1, roughness: 0.22, sx: 1.32, sy: 1.25, sz: 0.7 },
+      { color: 0x1a2c42, emissive: 0x50dcff, emInt: 0.9, metalness: 0.85, roughness: 0.14, sx: 0.85, sy: 1.7, sz: 0.85 }
     ];
     let presetIdx = 0;
-    const curScale = new THREE.Vector3(1, 1.55, 1), tgtScale = new THREE.Vector3(1, 1.55, 1);
+    const curScale = new THREE.Vector3(1, 1.5, 1), tgtScale = new THREE.Vector3(1, 1.5, 1);
     const curEm = new THREE.Color(0x000000), tgtEm = new THREE.Color(0x000000);
     let curEmInt = 0, tgtEmInt = 0, curMetal = 1, tgtMetal = 1, curRough = 0.2, tgtRough = 0.2;
 
@@ -141,8 +157,7 @@
     addEventListener('touchstart', onDown, { passive: true });
     addEventListener('touchmove', onMove, { passive: true });
     addEventListener('touchend', onUp, { passive: true });
-
-    const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0), tangent = new THREE.Vector3();
+          const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0), tangent = new THREE.Vector3();
     let targetScroll = 0, currentScroll = 0, idleOffset = 0;
     addEventListener('scroll', () => {
       const maxS = document.documentElement.scrollHeight - innerHeight;
@@ -155,7 +170,7 @@
     function updateScene() {
       const elapsed = clock.getElapsedTime();
       currentScroll += (targetScroll - currentScroll) * 0.06;
-      idleOffset = (idleOffset + 0.0003) % 1;
+      idleOffset = (idleOffset + 0.00025) % 1;
 
       yaw += velYaw; pitch += velPitch;
       velYaw *= (1 - 0.05); velPitch *= (1 - 0.05);
@@ -175,7 +190,7 @@
         waveVel[i] = (waveVel[i] + ((leader - waveAngle[i]) * 0.16 - waveAngle[i] * 0.03)) * 0.84;
         waveAngle[i] += waveVel[i];
 
-        const u = (baseU + i * 0.025) % 1;
+        const u = (baseU + i * 0.0355) % 1;
         dummy.position.copy(curve.getPointAt(u));
         tangent.copy(curve.getTangentAt(u)).normalize();
         dummy.quaternion.setFromUnitVectors(up, tangent);
