@@ -2,12 +2,12 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>3D Chrome Chain</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      background-color: #070709;
+      background-color: #050507;
       color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
@@ -35,7 +35,7 @@
       letter-spacing: -0.03em;
       line-height: 1.05;
       text-transform: uppercase;
-      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 12px 36px rgba(0, 0, 0, 0.9);
     }
     p {
       margin-top: 14px;
@@ -48,16 +48,16 @@
 <body>
   <main>
     <section>
-      <h1>Chrome<br>Motion</h1>
-      <p>Листай вниз — 3D-цепь реагирует на скролл и меняет свет.</p>
+      <h1>Heavy<br>Chrome</h1>
+      <p>Плавная инерция, скручивание звеньев и глубокий металлический блик.</p>
     </section>
     <section>
       <h2>Crimson<br>Pulse</h2>
-      <p>80 инстансов, плавная кривая и отражения окружения.</p>
+      <p>40 крупных звеньев с чистым зазором и объёмным параллаксом.</p>
     </section>
     <section>
       <h2>Cyber<br>Aqua</h2>
-      <p>Неоново-голубой финал в реальном времени.</p>
+      <p>Неоново-голубое свечение и киношная динамика в каждом кадре.</p>
     </section>
   </main>
 
@@ -74,41 +74,46 @@
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
-    camera.position.set(0, 0, 11);
+    const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 12.5);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.05;
     document.body.prepend(renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 1.25;
+    scene.environmentIntensity = 0.65;
 
-    const light = new THREE.DirectionalLight(0xffffff, 2.5);
-    light.position.set(4, 6, 8);
-    scene.add(light);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3.2);
+    keyLight.position.set(5, 7, 7);
+    scene.add(keyLight);
 
-    const rimLight = new THREE.PointLight(0xffffff, 6, 25);
-    rimLight.position.set(-4, -2, 5);
+    const rimLight = new THREE.PointLight(0xffffff, 18, 28);
+    rimLight.position.set(-4.5, -2.5, 5.5);
     scene.add(rimLight);
 
+    const fillLight = new THREE.PointLight(0xffffff, 10, 25);
+    fillLight.position.set(4.5, 1.5, 4.5);
+    scene.add(fillLight);
+
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(2.2, 5.5, 0),
-      new THREE.Vector3(-2.4, 2.2, 1.5),
-      new THREE.Vector3(2.5, -1.2, -1.2),
-      new THREE.Vector3(-2.0, -4.8, 1.0)
+      new THREE.Vector3(2.8, 9.5, -1.0),
+      new THREE.Vector3(-2.6, 4.8, 1.8),
+      new THREE.Vector3(2.7, 0.2, -1.4),
+      new THREE.Vector3(-2.5, -4.6, 1.6),
+      new THREE.Vector3(2.4, -9.5, -0.8)
     ]);
 
-    const count = 80;
-    const geo = new THREE.TorusGeometry(0.5, 0.12, 18, 36);
+    const count = 40;
+    const geo = new THREE.TorusGeometry(0.5, 0.12, 20, 40);
     geo.scale(1, 1.6, 1);
 
     const mat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
+      color: 0x525763,
       metalness: 1,
       roughness: 0.2
     });
@@ -117,40 +122,76 @@
     scene.add(chain);
           const dummy = new THREE.Object3D();
     const up = new THREE.Vector3(0, 1, 0);
-    let scrollProgress = 0;
 
-    function onScroll() {
+    let targetScroll = 0;
+    let currentScroll = 0;
+    let idleOffset = 0;
+    let twistAngle = 0;
+    let targetPtrX = 0, targetPtrY = 0;
+    let currentPtrX = 0, currentPtrY = 0;
+
+    function updateTargetScroll() {
       const maxScroll = document.documentElement.scrollHeight - innerHeight;
-      scrollProgress = maxScroll > 0 ? scrollY / maxScroll : 0;
+      targetScroll = maxScroll > 0 ? scrollY / maxScroll : 0;
     }
-    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('scroll', updateTargetScroll, { passive: true });
+
+    function onPointerMove(e) {
+      const x = e.touches ? e.touches[0].clientX : e.clientX;
+      const y = e.touches ? e.touches[0].clientY : e.clientY;
+      targetPtrX = (x / innerWidth - 0.5) * 2;
+      targetPtrY = (y / innerHeight - 0.5) * 2;
+    }
+    addEventListener('pointermove', onPointerMove, { passive: true });
+    addEventListener('touchmove', onPointerMove, { passive: true });
 
     const colWhite = new THREE.Color(0xffffff);
-    const colRed = new THREE.Color(0xff1e2d);
+    const colRed = new THREE.Color(0xff1a2b);
     const colCyan = new THREE.Color('rgb(80, 220, 255)');
-    const currentLightColor = new THREE.Color(0xffffff);
+    const lightColor = new THREE.Color(0xffffff);
+    const clock = new THREE.Clock();
 
-    function updateChain(t) {
+    function updateScene() {
+      const elapsed = clock.getElapsedTime();
+      const prevScroll = currentScroll;
+      currentScroll += (targetScroll - currentScroll) * 0.06;
+      const velocity = currentScroll - prevScroll;
+
+      idleOffset = (idleOffset + 0.0003) % 1;
+      twistAngle += velocity * 14;
+      const totalOffset = (currentScroll * 0.65 + idleOffset) % 1;
+
       for (let i = 0; i < count; i++) {
-        const u = ((i / count) + t * 0.65) % 1;
+        const u = ((i / count) + totalOffset) % 1;
         const pos = curve.getPointAt(u);
         const tangent = curve.getTangentAt(u).normalize();
 
         dummy.position.copy(pos);
         dummy.quaternion.setFromUnitVectors(up, tangent);
-        if (i % 2 === 1) dummy.rotateY(Math.PI / 2);
+        const baseSpin = (i % 2 === 1) ? Math.PI / 2 : 0;
+        dummy.rotateY(baseSpin + twistAngle + Math.sin(elapsed * 0.8 + i * 0.15) * 0.12);
         dummy.updateMatrix();
         chain.setMatrixAt(i, dummy.matrix);
       }
       chain.instanceMatrix.needsUpdate = true;
-
-      if (scrollProgress < 0.5) {
-        currentLightColor.lerpColors(colWhite, colRed, scrollProgress * 2);
+            if (currentScroll < 0.5) {
+        lightColor.lerpColors(colWhite, colRed, currentScroll * 2);
       } else {
-        currentLightColor.lerpColors(colRed, colCyan, (scrollProgress - 0.5) * 2);
+        lightColor.lerpColors(colRed, colCyan, (currentScroll - 0.5) * 2);
       }
-      light.color.copy(currentLightColor);
-      rimLight.color.copy(currentLightColor);
+      keyLight.color.copy(lightColor);
+      rimLight.color.copy(lightColor);
+      fillLight.color.copy(lightColor);
+
+      currentPtrX += (targetPtrX - currentPtrX) * 0.05;
+      currentPtrY += (targetPtrY - currentPtrY) * 0.05;
+
+      chain.rotation.y = currentPtrX * 0.28;
+      chain.rotation.x = currentPtrY * 0.18;
+
+      camera.position.x = Math.sin(elapsed * 0.55) * 0.35 + currentPtrX * 0.45;
+      camera.position.y = Math.cos(elapsed * 0.45) * 0.25 - currentPtrY * 0.35;
+      camera.lookAt(0, 0, 0);
     }
 
     addEventListener('resize', () => {
@@ -161,7 +202,7 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      updateChain(scrollProgress);
+      updateScene();
       renderer.render(scene, camera);
     }
     animate();
