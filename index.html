@@ -11,55 +11,100 @@
       color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow-x: hidden;
+      padding-bottom: 84px;
     }
     canvas {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100vw;
       height: 100vh;
       z-index: 1;
+      touch-action: pan-y;
+    }
+    main {
+      position: relative;
+      z-index: 2;
       pointer-events: none;
     }
-    main { position: relative; z-index: 2; }
     section {
-      height: 100vh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 0 8vw;
+      padding: 64px 8vw;
     }
     h1, h2 {
-      font-size: clamp(2.4rem, 8vw, 5.5rem);
+      font-size: clamp(2.4rem, 8vw, 5.4rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.05;
       text-transform: uppercase;
       text-shadow: 0 12px 36px rgba(0, 0, 0, 0.9);
     }
-    p {
+        p {
       margin-top: 14px;
       font-size: clamp(1rem, 3.5vw, 1.25rem);
+      color: rgba(255, 255, 255, 0.74);
+      max-width: 440px;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+    }
+    .chain-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 18px;
+      background: rgba(12, 12, 18, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      max-width: 95vw;
+    }
+    .chain-btn {
+      padding: 8px 11px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
       color: rgba(255, 255, 255, 0.72);
-      max-width: 420px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s ease;
+    }
+    .chain-btn.active {
+      color: #ffffff;
+      background: rgba(80, 220, 255, 0.18);
+      border-color: rgba(80, 220, 255, 0.55);
+      box-shadow: 0 0 16px rgba(80, 220, 255, 0.25);
     }
   </style>
 </head>
 <body>
   <main>
     <section>
-      <h1>Heavy<br>Chrome</h1>
-      <p>Плавная инерция, скручивание звеньев и глубокий металлический блик.</p>
+      <h1>Chrome<br>Motion</h1>
+      <p>Листай вниз или крути цепь горизонтальным свайпом — запускай упругую волну звеньев.</p>
     </section>
     <section>
       <h2>Crimson<br>Pulse</h2>
-      <p>40 крупных звеньев с чистым зазором и объёмным параллаксом.</p>
+      <p>Каждое второе звено развёрнуто на 90° и реагирует на рывок с пружинной отдачей.</p>
     </section>
     <section>
       <h2>Cyber<br>Aqua</h2>
-      <p>Неоново-голубое свечение и киношная динамика в каждом кадре.</p>
+      <p>Переключай виды цепи внизу экрана и лови неоново-голубые блики.</p>
     </section>
   </main>
+
+  <div class="chain-dock" id="chainDock">
+    <button class="chain-btn active" data-chain="0">Тёмный хром</button>
+    <button class="chain-btn" data-chain="1">Золотой панцирь</button>
+    <button class="chain-btn" data-chain="2">Киберпанк</button>
+  </div>
 
   <script type="importmap">
     {
@@ -96,10 +141,6 @@
     rimLight.position.set(-4.5, -2.5, 5.5);
     scene.add(rimLight);
 
-    const fillLight = new THREE.PointLight(0xffffff, 10, 25);
-    fillLight.position.set(4.5, 1.5, 4.5);
-    scene.add(fillLight);
-
     const curve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(2.8, 9.5, -1.0),
       new THREE.Vector3(-2.6, 4.8, 1.8),
@@ -115,97 +156,124 @@
     const mat = new THREE.MeshStandardMaterial({
       color: 0x525763,
       metalness: 1,
-      roughness: 0.2
+      roughness: 0.2,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0
     });
 
     const chain = new THREE.InstancedMesh(geo, mat, count);
     scene.add(chain);
-          const dummy = new THREE.Object3D();
-    const up = new THREE.Vector3(0, 1, 0);
+          const presets = [
+      { color: 0x525763, emissive: 0x000000, emInt: 0, metalness: 1, roughness: 0.2, sx: 1, sy: 1.6, sz: 1 },
+      { color: 0xd89d34, emissive: 0x4b2304, emInt: 0.22, metalness: 1, roughness: 0.22, sx: 1.35, sy: 1.32, sz: 0.72 },
+      { color: 0x162436, emissive: 0x50dcff, emInt: 0.9, metalness: 0.85, roughness: 0.14, sx: 0.8, sy: 1.85, sz: 0.8 }
+    ];
+    let presetIdx = 0;
+    const curScale = new THREE.Vector3(1, 1.6, 1), tgtScale = new THREE.Vector3(1, 1.6, 1);
+    const curEm = new THREE.Color(0x000000), tgtEm = new THREE.Color(0x000000);
+    let curEmInt = 0, tgtEmInt = 0, curMetal = 1, tgtMetal = 1, curRough = 0.2, tgtRough = 0.2;
 
-    let targetScroll = 0;
-    let currentScroll = 0;
-    let idleOffset = 0;
-    let twistAngle = 0;
-    let targetPtrX = 0, targetPtrY = 0;
-    let currentPtrX = 0, currentPtrY = 0;
+    const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    let grabbing = false, horizLock = false, lastX = 0, lastY = 0;
+    let velYaw = 0, velPitch = 0, yaw = 0, pitch = 0;
+    const waveAngle = new Float32Array(count), waveVel = new Float32Array(count);
 
-    function updateTargetScroll() {
-      const maxScroll = document.documentElement.scrollHeight - innerHeight;
-      targetScroll = maxScroll > 0 ? scrollY / maxScroll : 0;
+    function readPoint(e) {
+      const p = e.touches ? e.touches[0] : e;
+      ndc.x = (p.clientX / innerWidth) * 2 - 1;
+      ndc.y = -(p.clientY / innerHeight) * 2 + 1;
+      return p;
     }
-    addEventListener('scroll', updateTargetScroll, { passive: true });
-
-    function onPointerMove(e) {
-      const x = e.touches ? e.touches[0].clientX : e.clientX;
-      const y = e.touches ? e.touches[0].clientY : e.clientY;
-      targetPtrX = (x / innerWidth - 0.5) * 2;
-      targetPtrY = (y / innerHeight - 0.5) * 2;
+    function onDown(e) {
+      const p = readPoint(e);
+      lastX = p.clientX; lastY = p.clientY; horizLock = false;
+      raycaster.setFromCamera(ndc, camera);
+      grabbing = raycaster.intersectObject(chain, false).length > 0;
     }
-    addEventListener('pointermove', onPointerMove, { passive: true });
-    addEventListener('touchmove', onPointerMove, { passive: true });
+    function onMove(e) {
+      const p = readPoint(e);
+      const dx = p.clientX - lastX, dy = p.clientY - lastY;
+      lastX = p.clientX; lastY = p.clientY;
+      if (!grabbing && !horizLock && Math.abs(dx) > Math.abs(dy) * 1.35 && Math.abs(dx) > 6) horizLock = true;
+      if (grabbing || horizLock) {
+        velYaw += dx * 0.0045;
+        if (grabbing) velPitch += dy * 0.0038;
+      }
+    }
+    function onUp() { grabbing = false; horizLock = false; }
+    addEventListener('pointerdown', onDown, { passive: true });
+    addEventListener('pointermove', onMove, { passive: true });
+    addEventListener('pointerup', onUp, { passive: true });
+    addEventListener('touchstart', onDown, { passive: true });
+    addEventListener('touchmove', onMove, { passive: true });
+    addEventListener('touchend', onUp, { passive: true });
+          const dummy = new THREE.Object3D(), up = new THREE.Vector3(0, 1, 0);
+    let targetScroll = 0, currentScroll = 0, idleOffset = 0;
+    addEventListener('scroll', () => {
+      const maxS = document.documentElement.scrollHeight - innerHeight;
+      targetScroll = maxS > 0 ? scrollY / maxS : 0;
+    }, { passive: true });
 
-    const colWhite = new THREE.Color(0xffffff);
-    const colRed = new THREE.Color(0xff1a2b);
-    const colCyan = new THREE.Color('rgb(80, 220, 255)');
-    const lightColor = new THREE.Color(0xffffff);
-    const clock = new THREE.Clock();
+    const colWhite = new THREE.Color(0xffffff), colRed = new THREE.Color(0xff1a2b), colCyan = new THREE.Color('rgb(80, 220, 255)');
+    const lightColor = new THREE.Color(0xffffff), clock = new THREE.Clock();
 
     function updateScene() {
       const elapsed = clock.getElapsedTime();
-      const prevScroll = currentScroll;
       currentScroll += (targetScroll - currentScroll) * 0.06;
-      const velocity = currentScroll - prevScroll;
-
       idleOffset = (idleOffset + 0.0003) % 1;
-      twistAngle += velocity * 14;
-      const totalOffset = (currentScroll * 0.65 + idleOffset) % 1;
 
+      yaw += velYaw; pitch += velPitch;
+      velYaw *= (1 - 0.05); velPitch *= (1 - 0.05);
+      chain.rotation.y = yaw;
+      chain.rotation.x = pitch + Math.sin(elapsed * 0.5) * 0.06;
+
+      const pr = presets[presetIdx];
+      curScale.lerp(tgtScale, 0.08); curEm.lerp(tgtEm, 0.08);
+      curEmInt += (tgtEmInt - curEmInt) * 0.08;
+      curMetal += (tgtMetal - curMetal) * 0.08; curRough += (tgtRough - curRough) * 0.08;
+      mat.emissive.copy(curEm); mat.emissiveIntensity = curEmInt;
+      mat.metalness = curMetal; mat.roughness = curRough;
+
+      const baseU = (currentScroll * 0.65 + idleOffset) % 1;
       for (let i = 0; i < count; i++) {
-        const u = ((i / count) + totalOffset) % 1;
-        const pos = curve.getPointAt(u);
-        const tangent = curve.getTangentAt(u).normalize();
+        const leader = i === 0 ? velYaw * 10 : waveAngle[i - 1];
+        const force = (leader - waveAngle[i]) * 0.16 - waveAngle[i] * 0.03;
+        waveVel[i] = (waveVel[i] + force) * 0.84;
+        waveAngle[i] += waveVel[i];
 
-        dummy.position.copy(pos);
-        dummy.quaternion.setFromUnitVectors(up, tangent);
-        const baseSpin = (i % 2 === 1) ? Math.PI / 2 : 0;
-        dummy.rotateY(baseSpin + twistAngle + Math.sin(elapsed * 0.8 + i * 0.15) * 0.12);
+        const u = ((i / count) + baseU) % 1;
+        dummy.position.copy(curve.getPointAt(u));
+        dummy.quaternion.setFromUnitVectors(up, curve.getTangentAt(u).normalize());
+        dummy.rotateY((i % 2 === 1 ? Math.PI / 2 : 0) + waveAngle[i]);
+        dummy.scale.set(curScale.x * pr.sx, curScale.y * pr.sy, curScale.z * pr.sz);
         dummy.updateMatrix();
         chain.setMatrixAt(i, dummy.matrix);
       }
       chain.instanceMatrix.needsUpdate = true;
-            if (currentScroll < 0.5) {
-        lightColor.lerpColors(colWhite, colRed, currentScroll * 2);
-      } else {
-        lightColor.lerpColors(colRed, colCyan, (currentScroll - 0.5) * 2);
-      }
-      keyLight.color.copy(lightColor);
-      rimLight.color.copy(lightColor);
-      fillLight.color.copy(lightColor);
 
-      currentPtrX += (targetPtrX - currentPtrX) * 0.05;
-      currentPtrY += (targetPtrY - currentPtrY) * 0.05;
+      if (currentScroll < 0.5) lightColor.lerpColors(colWhite, colRed, currentScroll * 2);
+      else lightColor.lerpColors(colRed, colCyan, (currentScroll - 0.5) * 2);
+      keyLight.color.copy(lightColor); rimLight.color.copy(lightColor);
 
-      chain.rotation.y = currentPtrX * 0.28;
-      chain.rotation.x = currentPtrY * 0.18;
-
-      camera.position.x = Math.sin(elapsed * 0.55) * 0.35 + currentPtrX * 0.45;
-      camera.position.y = Math.cos(elapsed * 0.45) * 0.25 - currentPtrY * 0.35;
+      camera.position.x = Math.sin(elapsed * 0.55) * 0.32;
+      camera.position.y = Math.cos(elapsed * 0.45) * 0.22;
       camera.lookAt(0, 0, 0);
     }
 
-    addEventListener('resize', () => {
-      camera.aspect = innerWidth / innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
-    });
+    document.getElementById('chainDock').onclick = (e) => {
+      const b = e.target.closest('[data-chain]'); if (!b) return;
+      presetIdx = +b.dataset.chain;
+      document.querySelectorAll('.chain-btn').forEach((x) => x.classList.toggle('active', +x.dataset.chain === presetIdx));
+      const pr = presets[presetIdx];
+      mat.color.setHex(pr.color); tgtScale.set(1, 1, 1);
+      tgtEm.setHex(pr.emissive); tgtEmInt = pr.emInt; tgtMetal = pr.metalness; tgtRough = pr.rough;
+      velYaw += 0.08;
+    };
 
-    function animate() {
-      requestAnimationFrame(animate);
-      updateScene();
-      renderer.render(scene, camera);
-    }
-    animate();
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+    });
+    (function animate() { requestAnimationFrame(animate); updateScene(); renderer.render(scene, camera); })();
   </script>
 </body>
 </html>
